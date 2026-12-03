@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CircuitBench — Electronics &amp; PCB Design Workbench</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090B',
+            surface: '#111114',
+            elevated: '#18181B',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090B;
+      color: #FAFAFA;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .hairline {
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .hairline-b {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .hairline-t {
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.4;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-500/20 selection:text-amber-300">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-40 bg-obsidian/85 backdrop-blur-md hairline-b">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+          <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+          </svg>
+        </div>
+        <span class="font-semibold tracking-tight text-white text-base">CircuitBench</span>
+        <span class="hidden sm:inline-block font-mono text-[11px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/25">IPC-2221</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-xs font-mono text-zinc-400">
+        <a href="#ohms-law" class="hover:text-white transition-colors">01. OHM'S LAW</a>
+        <a href="#divider" class="hover:text-white transition-colors">02. DIVIDER</a>
+        <a href="#pcb-trace" class="hover:text-white transition-colors">03. PCB TRACE</a>
+        <a href="#smd-decoder" class="hover:text-white transition-colors">04. SMD DECODER</a>
+      </nav>
+
+      <span class="font-mono text-xs text-zinc-500">Client-Side · Zero Latency</span>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <section class="pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-mono mb-4">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        <span>Real-Time Hardware &amp; PCB Engineering Utilities</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-white">
+        Electronics &amp; PCB Workbench
+      </h1>
+      <p class="text-zinc-400 text-sm sm:text-base mt-2 max-w-2xl">
+        Instant circuit math for bench diagnostics, resistor power ratings, voltage dividers, IPC-2221 copper trace sizing, and SMD component markings.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Tools Grid -->
+  <main class="pb-20 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- TOOL 1: Ohm's Law & Power Dissipation Solver -->
+      <section id="ohms-law" class="rounded-xl bg-surface p-6 hairline flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-mono text-xs text-amber-400">01 // OHM'S LAW &amp; THERMAL LOAD</span>
+            <button onclick="resetOhms()" class="font-mono text-xs text-zinc-500 hover:text-white transition-colors">Reset</button>
+          </div>
+          <h2 class="text-lg font-semibold text-white">V / I / R / P Solver</h2>
+          <p class="text-xs text-zinc-400 mt-1">Enter any <span class="text-zinc-200 font-medium">two</span> known values to calculate the remaining two.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
+            <!-- Voltage -->
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">Voltage (V)</label>
+              <div class="flex items-center gap-2">
+                <input id="ohm-v" type="number" step="any" placeholder="e.g. 12" oninput="handleOhmInput('v')" class="w-full bg-transparent font-mono text-sm text-white focus:outline-none" />
+                <span class="font-mono text-xs text-zinc-500">V</span>
+              </div>
+            </div>
+
+            <!-- Current -->
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">Current (I)</label>
+              <div class="flex items-center gap-2">
+                <input id="ohm-i" type="number" step="any" placeholder="e.g. 20" oninput="handleOhmInput('i')" class="w-full bg-transparent font-mono text-sm text-white focus:outline-none" />
+                <select id="ohm-i-unit" onchange="solveOhms()" class="bg-elevated font-mono text-xs text-zinc-300 rounded px-1.5 py-0.5 focus:outline-none">
+                  <option value="0.001" selected>mA</option>
+                  <option value="1">A</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Resistance -->
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">Resistance (R)</label>
+              <div class="flex items-center gap-2">
+                <input id="ohm-r" type="number" step="any" placeholder="Auto" oninput="handleOhmInput('r')" class="w-full bg-transparent font-mono text-sm text-white focus:outline-none" />
+                <select id="ohm-r-unit" onchange="solveOhms()" class="bg-elevated font-mono text-xs text-zinc-300 rounded px-1.5 py-0.5 focus:outline-none">
+                  <option value="1" selected>Ω</option>
+                  <option value="1000">kΩ</option>
+                  <option value="1000000">MΩ</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Power -->
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">Power Dissipation (P)</label>
+              <div class="flex items-center gap-2">
+                <input id="ohm-p" type="number" step="any" placeholder="Auto" oninput="handleOhmInput('p')" class="w-full bg-transparent font-mono text-sm text-white focus:outline-none" />
+                <select id="ohm-p-unit" onchange="solveOhms()" class="bg-elevated font-mono text-xs text-zinc-300 rounded px-1.5 py-0.5 focus:outline-none">
+                  <option value="0.001">mW</option>
+                  <option value="1" selected>W</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thermal & Package Status -->
+        <div id="ohm-status" class="p-3.5 rounded-lg bg-obsidian hairline font-mono text-xs flex items-center justify-between gap-3">
+          <span class="text-zinc-400">Enter 2 values to check resistor wattage rating.</span>
+          <span class="px-2 py-0.5 rounded bg-white/5 text-zinc-400">IDLE</span>
+        </div>
+      </section>
+
+      <!-- TOOL 2: Voltage Divider & E24 Match -->
+      <section id="divider" class="rounded-xl bg-surface p-6 hairline flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-mono text-xs text-amber-400">02 // VOLTAGE DIVIDER</span>
+            <div class="flex gap-1.5">
+              <button onclick="setDividerPreset(5, 10, 20)" class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated hover:bg-white/10 text-zinc-300">5V→3.3V</button>
+              <button onclick="setDividerPreset(12, 30, 10)" class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated hover:bg-white/10 text-zinc-300">12V→3V</button>
+            </div>
+          </div>
+          <h2 class="text-lg font-semibold text-white">Resistive Divider &amp; Quiescent Draw</h2>
+          <p class="text-xs text-zinc-400 mt-1">Calculate output voltage, standby current, and nearest standard E24 resistor values.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">Vin (V)</label>
+              <input id="div-vin" type="number" step="any" value="5" oninput="calcDivider()" class="w-full bg-transparent font-mono text-sm text-white focus:outline-none" />
+            </div>
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">R1 Top (kΩ)</label>
+              <input id="div-r1" type="number" step="any" value="10" oninput="calcDivider()" class="w-full bg-transparent font-mono text-sm text-white focus:outline-none" />
+            </div>
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">R2 Bottom (kΩ)</label>
+              <input id="div-r2" type="number" step="any" value="20" oninput="calcDivider()" class="w-full bg-transparent font-mono text-sm text-white focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-lg bg-obsidian hairline grid grid-cols-3 gap-3 font-mono">
+          <div>
+            <div class="text-[11px] text-zinc-500">Vout</div>
+            <div id="div-vout" class="text-base sm:text-lg font-semibold text-amber-400 mt-0.5">3.333 V</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-zinc-500">Current</div>
+            <div id="div-curr" class="text-base sm:text-lg font-semibold text-white mt-0.5">0.167 mA</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-zinc-500">Nearest E24</div>
+            <div id="div-e24" class="text-xs sm:text-sm font-semibold text-emerald-400 mt-1">10k / 20k</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOOL 3: PCB Trace Width Calculator (IPC-2221) -->
+      <section id="pcb-trace" class="rounded-xl bg-surface p-6 hairline flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-mono text-xs text-amber-400">03 // IPC-2221 TRACE SIZING</span>
+            <span class="font-mono text-[11px] text-zinc-500">FR-4 Copper</span>
+          </div>
+          <h2 class="text-lg font-semibold text-white">PCB Trace Width Calculator</h2>
+          <p class="text-xs text-zinc-400 mt-1">Minimum copper trace width to carry continuous current without overheating.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">Current (Amps)</label>
+              <input id="pcb-amps" type="number" step="0.1" min="0.01" value="2.0" oninput="calcTrace()" class="w-full bg-transparent font-mono text-sm text-white focus:outline-none" />
+            </div>
+
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">Copper Weight</label>
+              <select id="pcb-oz" onchange="calcTrace()" class="w-full bg-obsidian font-mono text-sm text-white focus:outline-none">
+                <option value="1" selected>35 µm (1 oz)</option>
+                <option value="2">70 µm (2 oz)</option>
+                <option value="0.5">17.5 µm (0.5 oz)</option>
+              </select>
+            </div>
+
+            <div class="p-3 rounded-lg bg-obsidian hairline">
+              <label class="block font-mono text-[11px] text-zinc-400 mb-1">Temp Rise (ΔT)</label>
+              <select id="pcb-temp" onchange="calcTrace()" class="w-full bg-obsidian font-mono text-sm text-white focus:outline-none">
+                <option value="10" selected>10 °C (Safe)</option>
+                <option value="20">20 °C (Standard)</option>
+                <option value="30">30 °C (High Load)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono">
+          <div class="p-3.5 rounded-lg bg-obsidian hairline">
+            <div class="text-[11px] text-zinc-500">EXTERNAL LAYER (TOP/BOTTOM)</div>
+            <div id="pcb-ext" class="text-base font-semibold text-emerald-400 mt-1">0.76 mm (30.0 mil)</div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-obsidian hairline">
+            <div class="text-[11px] text-zinc-500">INTERNAL LAYER (INNER)</div>
+            <div id="pcb-int" class="text-base font-semibold text-amber-400 mt-1">1.98 mm (78.0 mil)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TOOL 4: SMD Resistor & Capacitor Marking Decoder -->
+      <section id="smd-decoder" class="rounded-xl bg-surface p-6 hairline flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-mono text-xs text-amber-400">04 // BOARD DIAGNOSTICS</span>
+            <div class="flex gap-1.5">
+              <button onclick="setSmdSample('472')" class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated hover:bg-white/10 text-zinc-300">472</button>
+              <button onclick="setSmdSample('4R7')" class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated hover:bg-white/10 text-zinc-300">4R7</button>
+              <button onclick="setSmdSample('1002')" class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated hover:bg-white/10 text-zinc-300">1002</button>
+              <button onclick="setSmdSample('104')" class="font-mono text-[11px] px-2 py-0.5 rounded bg-elevated hover:bg-white/10 text-zinc-300">104</button>
+            </div>
+          </div>
+          <h2 class="text-lg font-semibold text-white">SMD Component Code Decoder</h2>
+          <p class="text-xs text-zinc-400 mt-1">Decode 3-digit, 4-digit, or <code class="text-zinc-200 font-mono">R</code>-notation markings on surface-mount parts.</p>
+
+          <div class="mt-5 p-3.5 rounded-lg bg-obsidian hairline flex items-center justify-between gap-3">
+            <input
+              id="smd-input"
+              type="text"
+              maxlength="6"
+              value="472"
+              oninput="decodeSmd()"
+              placeholder="Type code (e.g. 472, 4R7, 1002)"
+              class="w-full bg-transparent font-mono text-lg font-semibold uppercase tracking-widest text-white focus:outline-none"
+            />
+            <span class="font-mono text-xs text-zinc-500 shrink-0">SMD CODE</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono">
+          <div class="p-3.5 rounded-lg bg-obsidian hairline">
+            <div class="text-[11px] text-zinc-500">IF RESISTOR (Ω)</div>
+            <div id="smd-res" class="text-base font-semibold text-amber-400 mt-1">4.7 kΩ</div>
+          </div>
+          <div class="p-3.5 rounded-lg bg-obsidian hairline">
+            <div class="text-[11px] text-zinc-500">IF CAPACITOR (F)</div>
+            <div id="smd-cap" class="text-base font-semibold text-emerald-400 mt-1">4.7 nF (4700 pF)</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-8 px-4 sm:px-6 hairline-t text-xs text-zinc-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="font-mono">CircuitBench · IPC-2221 &amp; E24 Reference Utilities</div>
+      <div>Built by <span class="text-zinc-300 font-medium">Aghiles Builds</span></div>
+    </div>
+  </footer>
+
+  <script>
+    // --- 1. OHM'S LAW & POWER SOLVER ---
+    let ohmHistory = [];
+
+    function handleOhmInput(field) {
+      const val = document.getElementById(`ohm-${field}`).value;
+      if (val !== '') {
+        ohmHistory = ohmHistory.filter(f => f !== field);
+        ohmHistory.push(field);
+        if (ohmHistory.length > 2) {
+          const oldest = ohmHistory.shift();
+          document.getElementById(`ohm-${oldest}`).value = '';
+        }
+      } else {
+        ohmHistory = ohmHistory.filter(f => f !== field);
+      }
+      solveOhms();
+    }
+
+    function solveOhms() {
+      const vRaw = parseFloat(document.getElementById('ohm-v').value);
+      const iRaw = parseFloat(document.getElementById('ohm-i').value);
+      const rRaw = parseFloat(document.getElementById('ohm-r').value);
+      const pRaw = parseFloat(document.getElementById('ohm-p').value);
+
+      const iUnit = parseFloat(document.getElementById('ohm-i-unit').value);
+      const rUnit = parseFloat(document.getElementById('ohm-r-unit').value);
+      const pUnit = parseFloat(document.getElementById('ohm-p-unit').value);
+
+      const known = {};
+      if (ohmHistory.includes('v') && !isNaN(vRaw) && vRaw > 0) known.v = vRaw;
+      if (ohmHistory.includes('i') && !isNaN(iRaw) && iRaw > 0) known.i = iRaw * iUnit;
+      if (ohmHistory.includes('r') && !isNaN(rRaw) && rRaw > 0) known.r = rRaw * rUnit;
+      if (ohmHistory.includes('p') && !isNaN(pRaw) && pRaw > 0) known.p = pRaw * pUnit;
+
+      const statusEl = document.getElementById('ohm-status');
+      const keys = Object.keys(known);
+
+      if (keys.length < 2) {
+        statusEl.innerHTML = `
+          <span class="text-zinc-400">Enter 2 values to check resistor wattage rating.</span>
+          <span class="px-2 py-0.5 rounded bg-white/5 text-zinc-400">IDLE</span>
+        `;
+        return;
+      }
+
+      let V, I, R, P;
+      if (known.v && known.i) {
+        V = known.v; I = known.i; R = V / I; P = V * I;
+      } else if (known.v && known.r) {
+        V = known.v; R = known.r; I = V / R; P = (V * V) / R;
+      } else if (known.v && known.p) {
+        V = known.v; P = known.p; I = P / V; R = (V * V) / P;
+      } else if (known.i && known.r) {
+        I = known.i; R = known.r; V = I * R; P = I * I * R;
+      } else if (known.i && known.p) {
+        I = known.i; P = known.p; V = P / I; R = P / (I * I);
+      } else if (known.r && known.p) {
+        R = known.r; P = known.p; V = Math.sqrt(P * R); I = Math.sqrt(P / R);
+      }
+
+      if (!ohmHistory.includes('v')) document.getElementById('ohm-v').value = roundSig(V);
+      if (!ohmHistory.includes('i')) document.getElementById('ohm-i').value = roundSig(I / iUnit);
+      if (!ohmHistory.includes('r')) document.getElementById('ohm-r').value = roundSig(R / rUnit);
+      if (!ohmHistory.includes('p')) document.getElementById('ohm-p').value = roundSig(P / pUnit);
+
+      // Check standard resistor dissipation (with 50% derating margin)
+      if (P <= 0.0625) {
+        statusEl.innerHTML = `
+          <span class="text-zinc-300">Power: <strong class="text-white">${(P * 1000).toFixed(1)} mW</strong> · Safe for 0603 SMD or 1/8W</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SAFE</span>
+        `;
+      } else if (P <= 0.15) {
+        statusEl.innerHTML = `
+          <span class="text-zinc-300">Power: <strong class="text-white">${(P * 1000).toFixed(1)} mW</strong> · Use standard 1/4W (0.25W)</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">1/4W OK</span>
+        `;
+      } else if (P <= 0.35) {
+        statusEl.innerHTML = `
+          <span class="text-zinc-300">Power: <strong class="text-amber-300">${P.toFixed(2)} W</strong> · Exceeds 1/4W safe margin! Use 1/2W+</span>
+          <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">WARM</span>
+        `;
+      } else {
+        statusEl.innerHTML = `
+          <span class="text-zinc-300">Power: <strong class="text-red-400">${P.toFixed(2)} W</strong> · Requires 1W–5W power resistor</span>
+          <span class="px-2 py-0.5 rounded bg-red-500/15 text-red-300 border border-red-500/30">HIGH HEAT</span>
+        `;
+      }
+    }
+
+    function resetOhms() {
+      ohmHistory = [];
+      ['v', 'i', 'r', 'p'].forEach(f => (document.getElementById(`ohm-${f}`).value = ''));
+      solveOhms();
+    }
+
+    function roundSig(num) {
+      if (!isFinite(num)) return '';
+      return parseFloat(num.toPrecision(4));
+    }
+
+    // --- 2. VOLTAGE DIVIDER & E24 SERIES ---
+    const E24 = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
+
+    function nearestE24(valK) {
+      if (valK <= 0 || !isFinite(valK)) return '—';
+      const exp = Math.floor(Math.log10(valK));
+      const norm = valK / Math.pow(10, exp);
+      let best = E24[0];
+      let minDiff = Math.abs(norm - best);
+      for (const candidate of E24) {
+        const diff = Math.abs(norm - candidate);
+        if (diff < minDiff) {
+          minDiff = diff;
+          best = candidate;
+        }
+      }
+      const res = best * Math.pow(10, exp);
+      return `${parseFloat(res.toPrecision(3))}k`;
+    }
+
+    function setDividerPreset(vin, r1, r2) {
+      document.getElementById('div-vin').value = vin;
+      document.getElementById('div-r1').value = r1;
+      document.getElementById('div-r2').value = r2;
+      calcDivider();
+    }
+
+    function calcDivider() {
+      const vin = parseFloat(document.getElementById('div-vin').value) || 0;
+      const r1 = parseFloat(document.getElementById('div-r1').value) || 0;
+      const r2 = parseFloat(document.getElementById('div-r2').value) || 0;
+
+      if (r1 + r2 <= 0) {
+        document.getElementById('div-vout').textContent = '0.000 V';
+        document.getElementById('div-curr').textContent = '0.000 mA';
+        return;
+      }
+
+      const vout = vin * (r2 / (r1 + r2));
+      const currMa = vin / (r1 + r2); // V / kOhm = mA
+
+      document.getElementById('div-vout').textContent = `${vout.toFixed(3)} V`;
+      document.getElementById('div-curr').textContent = `${currMa.toFixed(3)} mA`;
+      document.getElementById('div-e24').textContent = `${nearestE24(r1)} / ${nearestE24(r2)}`;
+    }
+
+    // --- 3. IPC-2221 PCB TRACE WIDTH CALCULATOR ---
+    function calcTrace() {
+      const current = parseFloat(document.getElementById('pcb-amps').value) || 0;
+      const oz = parseFloat(document.getElementById('pcb-oz').value) || 1;
+      const dT = parseFloat(document.getElementById('pcb-temp').value) || 10;
+
+      if (current <= 0) {
+        document.getElementById('pcb-ext').textContent = '0.00 mm (0.0 mil)';
+        document.getElementById('pcb-int').textContent = '0.00 mm (0.0 mil)';
+        return;
+      }
+
+      // IPC-2221 standard constants:
+      // External: k = 0.048, b = 0.44, c = 0.725
+      // Internal: k = 0.024, b = 0.44, c = 0.725
+      // Area (sq mils) = (I / (k * dT^b))^(1/c)
+      // Thickness (mils) = oz * 1.378
+      const thicknessMils = oz * 1.378;
+
+      const areaExt = Math.pow(current / (0.048 * Math.pow(dT, 0.44)), 1 / 0.725);
+      const widthExtMils = areaExt / thicknessMils;
+      const widthExtMm = widthExtMils * 0.0254;
+
+      const areaInt = Math.pow(current / (0.024 * Math.pow(dT, 0.44)), 1 / 0.725);
+      const widthIntMils = areaInt / thicknessMils;
+      const widthIntMm = widthIntMils * 0.0254;
+
+      document.getElementById('pcb-ext').textContent = `${widthExtMm.toFixed(2)} mm`;
+      document.getElementById('pcb-int').textContent = `${widthIntMm.toFixed(2)} mm`;
+    }
+
+    // --- 4. SMD RESISTOR & CAPACITOR DECODER ---
+    function setSmdSample(code) {
+      document.getElementById('smd-input').value = code;
+      decodeSmd();
+    }
+
+    function formatOhms(ohms) {
+      if (ohms >= 1e6) return `${parseFloat((ohms / 1e6).toPrecision(4))} MΩ`;
+      if (ohms >= 1e3) return `${parseFloat((ohms / 1e3).toPrecision(4))} kΩ`;
+      return `${parseFloat(ohms.toPrecision(4))} Ω`;
+    }
+
+    function formatFarads(pf) {
+      if (pf >= 1e6) return `${parseFloat((pf / 1e6).toPrecision(4))} µF (${pf} pF)`;
+      if (pf >= 1e3) return `${parseFloat((pf / 1e3).toPrecision(4))} nF (${pf} pF)`;
+      return `${parseFloat(pf.toPrecision(4))} pF`;
+    }
+
+    function decodeSmd() {
+      const raw = document.getElementById('smd-input').value.trim().toUpperCase();
+      const resEl = document.getElementById('smd-res');
+      const capEl = document.getElementById('smd-cap');
+
+      if (!raw) {
+        resEl.textContent = '—';
+        capEl.textContent = '—';
+        return;
+      }
+
+      // Case 1: 'R' decimal point notation (e.g., 4R7, R22, 0R0)
+      if (/^[0-9]*R[0-9]+$/.test(raw)) {
+        const ohms = parseFloat(raw.replace('R', '.'));
+        resEl.textContent = ohms === 0 ? '0 Ω (Jumper)' : formatOhms(ohms);
+        capEl.textContent = 'N/A (Resistor R-code)';
+        return;
+      }
+
+      // Case 2: 3-digit standard code (e.g., 472 -> 47 * 10^2)
+      if (/^[0-9]{3}$/.test(raw)) {
+        const sig = parseInt(raw.slice(0, 2), 10);
+        const mult = parseInt(raw[2], 10);
+        if (raw === '000') {
+          resEl.textContent = '0 Ω (Jumper)';
+          capEl.textContent = '—';
+          return;
+        }
+        const ohms = sig * Math.pow(10, mult);
+        resEl.textContent = formatOhms(ohms);
+        capEl.textContent = mult <= 7 ? formatFarads(ohms) : 'Out of pF range';
+        return;
+      }
+
+      // Case 3: 4-digit precision code (e.g., 1002 -> 100 * 10^2)
+      if (/^[0-9]{4}$/.test(raw)) {
+        const sig = parseInt(raw.slice(0, 3), 10);
+        const mult = parseInt(raw[3], 10);
+        const ohms = sig * Math.pow(10, mult);
+        resEl.textContent = formatOhms(ohms);
+        capEl.textContent = 'Usually 1% Resistor';
+        return;
+      }
+
+      resEl.textContent = 'Invalid format';
+      capEl.textContent = 'Use 3/4 digits or R';
+    }
+
+    // Initialize defaults
+    calcDivider();
+    calcTrace();
+    decodeSmd();
+  </script>
+</body>
+</html>
